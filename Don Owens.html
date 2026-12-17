@@ -382,6 +382,57 @@ h1,h2,h3,h4,p{margin:0}
 .stack-inset img{width:64px;height:64px;border-radius:14px;object-fit:cover}
 .stack-inset strong{display:block;color:var(--ink);font-weight:600;font-size:16px;line-height:1.3}
 .stack-inset span{display:block;color:var(--steel);font-size:14px}
+/* Stack cards, clean version: short cards of equal height that stack 18px apart,
+   big number, then the text, then the photo set inside the card */
+.stack-no{display:none}
+@media (min-width:992px){
+  .stack{gap:22px}
+  .stack-inner{
+    grid-template-columns:auto minmax(0,1.3fr) minmax(0,.9fr);grid-template-areas:"no text media";
+    align-items:stretch;gap:clamp(28px,3vw,48px);
+    min-height:0;
+    padding:clamp(28px,2.8vw,40px);border-radius:28px;
+    box-shadow:0 -20px 50px -34px rgba(0,0,0,.7), 0 18px 44px -30px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+  .stack-no{display:block;grid-area:no;font-family:var(--font-display);font-stretch:68%;font-weight:850;font-size:clamp(72px,6.4vw,110px);line-height:.85;letter-spacing:-0.02em;color:rgba(34,34,34,.14)}
+  .stack-text{grid-area:text;padding:0;justify-content:center;min-height:0}
+  .stack-media{grid-area:media;min-height:0;border-radius:20px}
+  .card-tag{height:36px;margin-bottom:16px;font-size:14px}
+  .stack-text .t-l{font-size:clamp(36px,3.3vw,54px);margin-bottom:14px}
+  .stack-text .t-lead{font-size:clamp(18px,1.4vw,21px);margin-bottom:10px}
+  .stack-text p{font-size:16px;line-height:1.55}
+  .stack-text p + p{margin-top:10px}
+  .feature-rows{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+  .feature-row{gap:10px;padding:5px 14px 5px 5px;border-radius:999px}
+  .feature-row .ico-box{width:32px;height:32px;border-radius:50%}
+  .feature-row .ico-box .lucide{width:16px;height:16px}
+  .feature-row > span:not(.ico-box){font-size:15px}
+  .stack-text .btn{margin-top:20px;height:50px;padding:0 8px 0 22px;font-size:15px}
+  .stack-text .btn .btn-ico{width:34px;height:34px}
+  .stack-inset{left:12px;right:auto;bottom:12px;padding:8px 14px 8px 8px;border-radius:16px}
+  .stack-inset img{width:44px;height:44px;border-radius:10px}
+  .stack-inset strong{font-size:14px}
+  .stack-inset span{font-size:12px}
+}
+/* Desktop: the cards lock in the middle of the screen and stack one by one (the script adds .is-pinned).
+   Each card lands 16px lower than the one under it, so a thin edge of every card stays visible. */
+@media (min-width:992px){
+  .services{overflow:clip}
+  .stack-card{position:relative;top:auto}
+}
+.stack.is-pinned{display:block;position:relative;padding-bottom:32px}
+.stack.is-pinned .stack-card{position:absolute;left:0;right:0;top:0}
+.stack.is-pinned .stack-card:first-child{position:relative}
+.stack.is-pinned .stack-inner{height:min(500px, calc(100vh - 110px))}
+/* Shorter screens: slightly smaller text so everything fits the shorter card */
+@media (min-width:992px) and (max-height:700px){
+  .stack.is-pinned .card-tag{margin-bottom:10px}
+  .stack.is-pinned .stack-text .t-l{font-size:clamp(32px,2.8vw,44px);margin-bottom:10px}
+  .stack.is-pinned .stack-text .t-lead{font-size:18px;margin-bottom:6px}
+  .stack.is-pinned .stack-text p{font-size:15px;line-height:1.5}
+  .stack.is-pinned .feature-rows{margin:10px 0}
+  .stack.is-pinned .stack-text .btn{margin-top:14px}
+}
 
 /* ---------- How it works: horizontal scroll ---------- */
 .process{position:relative;background:var(--paper)}
@@ -788,6 +839,7 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
     <div class="stack" id="stack">
       <article class="stack-card" id="one-on-one-coaching" style="--i:0">
         <div class="stack-inner">
+          <span class="stack-no" aria-hidden="true">01</span>
           <div class="stack-media">
             <img class="cine" src="https://www.donowensfitness.com/wp-content/uploads/2021/02/img-1388.jpg" alt="A coach spotting a client through a dumbbell press" width="800" height="533" loading="lazy">
             <div class="stack-inset">
@@ -813,6 +865,7 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
 
       <article class="stack-card" id="coaching-for-your-gym" style="--i:1">
         <div class="stack-inner">
+          <span class="stack-no" aria-hidden="true">02</span>
           <div class="stack-media">
             <img class="cine" src="https://www.donowensfitness.com/wp-content/uploads/2021/02/img-1353.jpg" alt="An overhead dumbbell press in a power rack" width="1920" height="1280" loading="lazy" style="object-position:40% 30%">
             <div class="stack-inset">
@@ -835,6 +888,7 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
 
       <article class="stack-card" id="shop" style="--i:2">
         <div class="stack-inner">
+          <span class="stack-no" aria-hidden="true">03</span>
           <div class="stack-media">
             <img class="cine" src="https://cdn.pixabay.com/photo/2016/11/22/22/24/adult-1850925_1280.jpg" alt="An athlete training on a leg press machine in a dark gym" width="1280" height="853" loading="lazy">
           </div>
@@ -1153,8 +1207,17 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
       (function raf(t){ lenis.raf(t); requestAnimationFrame(raf); })(0);
     }
   }
+  var stackST = null, stackTL = null;
   function scrollToTarget(target){
     var headerOffset = -96;
+    /* While the cards stack, a link to a card scrolls to the moment that card lands */
+    if (stackST && target !== 0 && target.classList.contains("stack-card")) {
+      var idx = Array.prototype.indexOf.call(target.parentNode.children, target);
+      var y = stackST.start + (stackST.end - stackST.start) * (idx / stackTL.duration());
+      if (lenis) lenis.scrollTo(y, { duration: 1.4 });
+      else window.scrollTo({ top: y, behavior: "smooth" });
+      return;
+    }
     if (lenis) lenis.scrollTo(target, { offset: target === 0 ? 0 : headerOffset, duration: 1.4 });
     else if (target === 0) window.scrollTo({ top: 0, behavior: "smooth" });
     else window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY + headerOffset, behavior: "smooth" });
@@ -1357,6 +1420,31 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
       .to("#heroInner", { yPercent: -12, opacity: 0, duration: .45, ease: "power1.in" }, 0);
   });
 
+  /* Services: when the first card reaches the middle of the screen the page holds still,
+     the next cards slide up and stack on top one at a time, then the page scrolls on */
+  mm.add("(min-width: 992px) and (min-height: 480px)", function(){
+    var stackEl = document.getElementById("stack");
+    var cards = gsap.utils.toArray(".stack-card");
+    var STEP = 16;
+    stackEl.classList.add("is-pinned");
+    stackTL = gsap.timeline();
+    cards.forEach(function(card, i){
+      if (i === 0) return;
+      stackTL.fromTo(card, { y: function(){ return window.innerHeight; } }, { y: i * STEP, ease: "power1.out", duration: 1 });
+    });
+    stackTL.to({}, { duration: .35 });
+    stackST = ScrollTrigger.create({
+      trigger: stackEl, start: "center center",
+      end: function(){ return "+=" + Math.round(stackTL.duration() * window.innerHeight * 0.75); },
+      pin: true, scrub: 1, animation: stackTL, invalidateOnRefresh: true, anticipatePin: 1
+    });
+    return function(){
+      stackEl.classList.remove("is-pinned");
+      gsap.set(cards, { clearProps: "transform" });
+      stackST = null; stackTL = null;
+    };
+  });
+
   /* How it works: pinned horizontal scroll */
   mm.add("(min-width: 992px)", function(){
     var viewport = document.getElementById("hViewport");
@@ -1475,17 +1563,6 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
     gsap.fromTo(img, { scale: 1.25, filter: "blur(16px) grayscale(1) contrast(1.12) brightness(.82)" },
       { scale: 1, filter: "blur(0px) grayscale(0) contrast(1.03) brightness(1)", ease: "none",
         scrollTrigger: { trigger: img.closest(".stack-card"), start: "top 95%", end: "top 25%", scrub: true } });
-  });
-  mm.add("(min-width: 992px)", function(){
-    var cards = gsap.utils.toArray(".stack-card");
-    cards.forEach(function(card, i){
-      if (i === cards.length - 1) return;
-      var next = cards[i + 1];
-      var topPx = parseFloat(getComputedStyle(next).top) || 120;
-      var st = { trigger: next, start: "top bottom", end: "top " + topPx + "px", scrub: true };
-      gsap.to(card.querySelector(".stack-inner"), { scale: 0.92, ease: "none", scrollTrigger: st });
-      gsap.to(card.querySelector(".stack-shade"), { opacity: .5, ease: "none", scrollTrigger: st });
-    });
   });
 
   /* Contact background drifts slowly */
