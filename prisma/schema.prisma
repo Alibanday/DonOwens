@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  email        String    @unique
+  name         String
+  passwordHash String
+  role         String    @default("ADMIN") // ADMIN | EDITOR
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+  posts        BlogPost[]
+}
+
+model SiteSettings {
+  id                  String   @id @default("default")
+  businessName        String   @default("Don Owens Fitness")
+  tagline             String   @default("Everyone should enjoy health, nutrition and a balanced and happy lifestyle.")
+  phone               String   @default("(317) 606-5417")
+  phoneHref           String   @default("+13176065417")
+  email               String   @default("info@donowensfitness.com")
+  streetAddress       String   @default("11650 Lantern Rd. #137")
+  city                String   @default("Fishers")
+  state               String   @default("IN")
+  postalCode          String   @default("46038")
+  mapQuery            String   @default("11650 Lantern Rd 137, Fishers, IN 46038")
+  yearsExperience     Int      @default(40)
+  monthlyClientLimit  Int      @default(12)
+  activeClientsCount  Int      @default(9)
+  updatedAt           DateTime @updatedAt
+}
+
+model Inquiry {
+  id           String   @id @default(cuid())
+  type         String   @default("CONTACT") // CONTACT | ONE_ON_ONE | GYM_COACHING
+  name         String
+  email        String
+  phone        String?
+  organization String?
+  teamSize     String?
+  subject      String?
+  message      String
+  status       String   @default("NEW") // NEW | CONTACTED | ARCHIVED
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([type])
+}
+
+model Appointment {
+  id             String   @id @default(cuid())
+  service        String
+  preferredDays  String   // JSON array of strings e.g. ["Monday","Wednesday"]
+  preferredTimes String   // JSON array of strings e.g. ["Morning"]
+  name           String
+  email          String
+  phone          String?
+  message        String?
+  status         String   @default("PENDING") // PENDING | CONFIRMED | COMPLETED | CANCELLED
+  scheduledAt    DateTime?
+  notes          String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model QuoteRequest {
+  id           String   @id @default(cuid())
+  productId    String?
+  product      Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  productName  String
+  name         String
+  email        String
+  phone        String?
+  organization String?
+  quantity     Int      @default(1)
+  message      String?
+  status       String   @default("NEW") // NEW | QUOTED | CLOSED
+  quotedPrice  Float?
+  notes        String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+model Product {
+  id          String         @id @default(cuid())
+  slug        String         @unique
+  name        String
+  category    String         @default("Weight machines")
+  subtitle    String?
+  description String
+  priceCents  Int?           // null means "Call for quote"
+  priceLabel  String         @default("Last listed price")
+  priceNote   String?
+  imageUrl    String
+  galleryJson String?        // JSON array of additional image URLs
+  bannerUrl   String?        // Wide banner photo shown across the product page
+  specsJson   String?        // JSON array of { label, value, confirmed }
+  optionsJson String?        // JSON array of { name, values: [{ label, extraCents }] }, e.g. colours or sizes
+  trackStock  Boolean        @default(true) // false = made to order: always available, stock not counted
+  inStock     Boolean        @default(true)
+  featured    Boolean        @default(false)
+  published   Boolean        @default(true)
+  sku               String?
+  stockQuantity     Int      @default(0)
+  lowStockThreshold Int      @default(2)
+  costCents         Int?     // What one unit costs Don, for stock value
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+  quotes      QuoteRequest[]
+  orderItems  OrderItem[]
+  stockMoves  StockMovement[]
+}
+
+/* Every change to a product's stock, with the reason */
+model StockMovement {
+  id        String   @id @default(cuid())
+  productId String
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  change    Int      // + received, - sold or removed
+  reason    String   @default("ADJUSTMENT") // RESTOCK | SALE | RETURN | ADJUSTMENT | DAMAGED
+  note      String?
+  orderId   String?
+  balance   Int      // Stock after this change
+  createdAt DateTime @default(now())
+
+  @@index([productId, createdAt])
+}
+
+/* Coaching programmes and courses Don sells */
+model Course {
+  id            String      @id @default(cuid())
+  slug          String      @unique
+  title         String
+  summary       String
+  description   String
+  category      String      @default("Coaching")
+  format        String      @default("IN_PERSON") // IN_PERSON | ONLINE | HYBRID
+  level         String      @default("ALL") // BEGINNER | INTERMEDIATE | ADVANCED | ALL
+  priceCents    Int?        // null means "Call for price"
+  durationWeeks Int?
+  sessions      Int?
+  capacity      Int?        // Places available; null means no limit
+  imageUrl      String?
+  startDate     DateTime?
+  published     Boolean     @default(false)
+  featured      Boolean     @default(false)
+  sortOrder     Int         @default(0)
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  orderItems    OrderItem[]
+}
+
+/* People Don coaches, with a log of their sessions and progress */
+model Client {
+  id        String      @id @default(cuid())
+  name      String
+  email     String?
+  phone     String?
+  program   String      @default("One on one coaching")
+  status    String      @default("ACTIVE") // LEAD | ACTIVE | PAUSED | PAST
+  startDate DateTime?
+  goals     String?
+  notes     String?
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
+  logs      ClientLog[]
+  orders    Order[]
+
+  @@index([status])
+  @@index([email])
+}
+
+model ClientLog {
+  id        String   @id @default(cuid())
+  clientId  String
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type      String   @default("SESSION") // SESSION | CHECK_IN | MEASUREMENT | NUTRITION | PAYMENT | NOTE
+  title     String
+  details   String?
+  weightLbs Float?
+  loggedAt  DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@index([clientId, loggedAt])
+}
+
+model Order {
+  id            String      @id @default(cuid())
+  number        String      @unique // DOF-1001
+  clientId      String?
+  client        Client?     @relation(fields: [clientId], references: [id], onDelete: SetNull)
+  customerName  String
+  customerEmail String?
+  customerPhone String?
+  status        String      @default("PENDING") // PENDING | PAID | FULFILLED | CANCELLED | REFUNDED
+  paymentMethod String?     // Cash, Card, Check, Invoice...
+  totalCents    Int         @default(0)
+  notes         String?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+  items         OrderItem[]
+
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id             String   @id @default(cuid())
+  orderId        String
+  order          Order    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  kind           String   // PRODUCT | COURSE | CUSTOM
+  productId      String?
+  product        Product? @relation(fields: [productId], references: [id], onDelete: SetNull)
+  courseId       String?
+  course         Course?  @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  name           String
+  unitPriceCents Int
+  quantity       Int      @default(1)
+}
+
+model BlogPost {
+  id              String        @id @default(cuid())
+  slug            String        @unique
+  title           String
+  excerpt         String
+  content         String        // Paragraphs separated by blank lines (safe rendering)
+  pullQuote       String?
+  coverImage      String
+  coverAlt        String?
+  category        String        @default("Fitness")
+  readTimeMinutes Int           @default(1)
+  published       Boolean       @default(false)
+  publishedAt     DateTime?
+  authorId        String?
+  author          User?         @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  authorName      String        @default("Don Owens")
+  comments        BlogComment[]
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  @@index([published, publishedAt])
+}
+
+model BlogComment {
+  id         String   @id @default(cuid())
+  postId     String
+  post       BlogPost @relation(fields: [postId], references: [id], onDelete: Cascade)
+  authorName String
+  authorEmail String
+  website    String?
+  content    String
+  status     String   @default("PENDING") // PENDING | APPROVED | SPAM
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([postId, status])
+}
+
+model Testimonial {
+  id         String   @id @default(cuid())
+  authorName String
+  authorRole String   @default("One on one client")
+  initials   String   @default("DW")
+  quote      String
+  metricVal  String?  // e.g. "125"
+  metricUnit String?  // e.g. "lbs"
+  metricDesc String?  // e.g. "Lost by Donald W with Don's coaching"
+  featured   Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  published  Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model FaqItem {
+  id        String   @id @default(cuid())
+  question  String
+  answer    String
+  category  String   @default("GENERAL") // GENERAL | ONE_ON_ONE | GYM_COACHING
+  sortOrder Int      @default(0)
+  published Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category, sortOrder])
+}
