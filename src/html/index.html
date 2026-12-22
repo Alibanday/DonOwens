@@ -265,7 +265,9 @@ h1,h2,h3,h4,p{margin:0}
 .mm-foot{display:grid;gap:12px}
 
 /* ---------- Hero: scene sequence ---------- */
-.hero{position:relative;height:100svh;min-height:560px;background:var(--night);overflow:hidden;z-index:0}
+/* One corner radius taller than the screen, so the curved white edge of the next
+   section starts just below the fold and only shows once you scroll */
+.hero{position:relative;height:calc(100svh + var(--radius-xl));min-height:calc(560px + var(--radius-xl));background:var(--night);overflow:hidden;z-index:0}
 .hero-stage{position:absolute;inset:0;overflow:hidden;transform-origin:50% 35%;will-change:transform}
 .scene-base,.shutter{position:absolute;inset:0}
 .scene-base img{width:100%;height:100%;object-fit:cover;will-change:transform}
@@ -282,11 +284,11 @@ h1,h2,h3,h4,p{margin:0}
 .hero .grain{z-index:3}
 .hero-dim{position:absolute;inset:0;z-index:4;background:#0d0d0d;opacity:0;pointer-events:none}
 .hero-inner{position:relative;z-index:5;height:100%;display:flex;flex-direction:column;justify-content:flex-end;padding-top:calc(var(--header-h) + 40px);padding-bottom:calc(var(--radius-xl) + clamp(24px,4vh,44px))}
-.hero-title{color:var(--white)}
+.hero-title{color:var(--white);letter-spacing:-0.005em;word-spacing:.1em;line-height:.94}
+.hero-title .hl-in{white-space:nowrap}
 /* The headline shrinks on shorter screens so the buttons and scene card stay in view,
    and never gets so big that "Noblesville, Indiana" wraps onto a fourth line */
-@media (min-width:768px){ .hero-title{font-size:max(56px, min(var(--fs-mega), calc((100svh - 380px) / 2.8), calc((min(100vw, 1320px) - 2 * var(--gutter)) / 7.5)))} }
-.hero-title .hl:nth-child(2){padding-left:1.15em}
+@media (min-width:768px){ .hero-title{font-size:max(56px, min(var(--fs-mega), calc((100svh - 380px) / 2.8), calc((min(100vw, 1320px) - 2 * var(--gutter)) / 8.1)))} }
 .hero-bottom{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:clamp(24px,3vw,48px);align-items:end;margin-top:clamp(28px,4vh,44px)}
 .hero-lead{max-width:520px;font-size:18px;line-height:1.6;color:rgba(255,255,255,.86)}
 .hero-ctas{display:flex;flex-wrap:wrap;gap:12px;margin-top:24px}
@@ -609,9 +611,8 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
   .site-header{padding-top:10px}
   .nav-shell{border-radius:18px;padding:0 8px 0 14px}
   .brand img{height:40px}
-  .hero{min-height:680px}
-  .hero-title{font-size:clamp(44px,13vw,72px)}
-  .hero-title .hl:nth-child(2){padding-left:0}
+  .hero{min-height:calc(680px + var(--radius-xl))}
+  .hero-title{font-size:clamp(30px, calc((100vw - 2 * var(--gutter)) / 8.4), 72px)}
   .hero-ctas .btn{flex:1 1 100%;justify-content:space-between}
   .scene-panel{display:none}
   .bento-card{min-height:0}
