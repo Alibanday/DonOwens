@@ -41,17 +41,21 @@
   }
 }
 </script>
+<!--FAQ_LD_BLOCK_START-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
   "mainEntity": [
+/*FAQ_LD_START*/
     { "@type": "Question", "name": "How do I get started?", "acceptedAnswer": { "@type": "Answer", "text": "Fill out the contact form or call (317) 496-6244 to book a consultation." } },
     { "@type": "Question", "name": "How many clients do you take on?", "acceptedAnswer": { "@type": "Answer", "text": "I only take on 12 customers monthly, so every client gets a hands-on, one-on-one approach." } },
     { "@type": "Question", "name": "Can you train the staff at my gym?", "acceptedAnswer": { "@type": "Answer", "text": "Yes. I have a proven formula to take current employees and new hires through a process that provides results and efficiency." } }
+/*FAQ_LD_END*/
   ]
 }
 </script>
+<!--FAQ_LD_BLOCK_END-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -805,6 +809,7 @@ html.ap-pin .ap-photo{aspect-ratio:auto;height:calc(100svh - var(--header-h) - 1
 </section>
 
 <!-- ============ 5. FAQ ============ -->
+<!--FAQ_SECTION_START-->
 <section class="end-sec" id="faq" aria-labelledby="faqTitle">
   <div class="container faq-grid">
     <div class="faq-side">
@@ -820,6 +825,7 @@ html.ap-pin .ap-photo{aspect-ratio:auto;height:calc(100svh - var(--header-h) - 1
       </div>
     </div>
     <div class="faq-items" id="faqItems">
+<!--FAQ_ITEMS_START-->
       <div class="faq-item open" data-reveal>
         <button class="faq-q" type="button" aria-expanded="true" aria-controls="fa1" id="fq1">How do I get started?<span class="faq-ico"><i data-lucide="plus"></i></span></button>
         <div class="faq-a" id="fa1" role="region" aria-labelledby="fq1"><div><p>Fill out the contact form or call (317) 496-6244 to book a consultation.</p></div></div>
@@ -832,9 +838,11 @@ html.ap-pin .ap-photo{aspect-ratio:auto;height:calc(100svh - var(--header-h) - 1
         <button class="faq-q" type="button" aria-expanded="false" aria-controls="fa3" id="fq3">Can you train the staff at my gym?<span class="faq-ico"><i data-lucide="plus"></i></span></button>
         <div class="faq-a" id="fa3" role="region" aria-labelledby="fq3"><div><p>Yes. I have a proven formula to take current employees and new hires through a process that provides results and efficiency.</p></div></div>
       </div>
+<!--FAQ_ITEMS_END-->
     </div>
   </div>
 </section>
+<!--FAQ_SECTION_END-->
 
 </main>
 
@@ -1268,9 +1276,9 @@ html.ap-pin .ap-photo{aspect-ratio:auto;height:calc(100svh - var(--header-h) - 1
 
     /* 4. Result: background drifts, the number counts up */
     gsap.fromTo("#resultImg", { yPercent: -4 }, { yPercent: 4, ease: "none", scrollTrigger: { trigger: "#result", start: "top bottom", end: "bottom top", scrub: true } });
-    var numEl = document.getElementById("resultNum"), counter = { v: 0 };
-    numEl.textContent = "0";
-    gsap.to(counter, { v: 125, duration: 1.8, ease: "power3.out", scrollTrigger: { trigger: ".result-num", start: "top 85%", once: true },
+    var numEl = document.getElementById("resultNum"), counter = { v: 0 }, numEnd = /^\d+$/.test(numEl.textContent) ? parseInt(numEl.textContent, 10) : null;
+    if (numEnd !== null) numEl.textContent = "0";
+    if (numEnd !== null) gsap.to(counter, { v: numEnd, duration: 1.8, ease: "power3.out", scrollTrigger: { trigger: ".result-num", start: "top 85%", once: true },
       onUpdate: function(){ numEl.textContent = Math.round(counter.v); } });
 
     /* Footer wordmark letters rise (END-04) */

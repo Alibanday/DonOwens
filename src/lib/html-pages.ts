@@ -1,12 +1,14 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { getPublicSiteSettings } from "@/lib/site-data";
+import { applySettingsText, applyTestimonial, getPublishedTestimonials } from "@/lib/site-content";
 import { formatMoney, getShopProducts, type ShopProduct } from "@/lib/shop";
 
 /*
  * The public pages are the hand-built designs in src/html, served as they are so they
- * look exactly as designed. Business details come from Admin > Settings, and each
- * page's form posts to the matching /api route.
+ * look exactly as designed. Business details come from Admin > Settings, the client
+ * story from Admin > Testimonials (src/lib/site-content.ts), and each page's form posts
+ * to the matching /api route.
  */
 
 const HTML_DIR = path.join(process.cwd(), "src", "html");
@@ -17,7 +19,7 @@ export type PageFile =
   | "one-on-one-coaching.html"
   | "coaching-for-your-gym.html"
   | "blog.html"
-  | "post-seize-the-day.html"
+  | "post.html"
   | "power-press-machine.html"
   | "contact.html"
   | "schedule-an-appointment.html"
@@ -60,8 +62,12 @@ export function replaceBetween(html: string, start: string, end: string, inner: 
 }
 
 export async function readPage(file: PageFile) {
-  let html = await readFile(path.join(HTML_DIR, file), "utf8");
-  const s = await getPublicSiteSettings();
+  const [raw, s, stories] = await Promise.all([
+    readFile(path.join(HTML_DIR, file), "utf8"),
+    getPublicSiteSettings(),
+    getPublishedTestimonials(),
+  ]);
+  let html = applyTestimonial(raw, file, stories);
 
   const digits = s.phoneHref.replace(/[^\d]/g, "");
   const phoneLd =
@@ -74,6 +80,7 @@ export async function readPage(file: PageFile) {
   html = replaceAll(html, `"postalCode": "${DESIGN.postalCode}"`, `"postalCode": "${escapeHtml(s.postalCode)}"`);
   html = replaceAll(html, DESIGN.mapQuery, encodeURIComponent(s.mapQuery).replace(/%20/g, "+"));
   html = replaceAll(html, DESIGN.city, escapeHtml(s.city));
+  html = applySettingsText(html, s);
   return applyShopChrome(html, await getShopProducts());
 }
 
@@ -141,94 +148,4 @@ export function htmlResponse(html: string, status = 200) {
 
 export async function servePage(file: PageFile) {
   return htmlResponse(await readPage(file));
-}
-
-/* Blog helpers shared by /blog and /blog/[slug] */
-
-export interface PostView {
-  slug: string;
-  title: string;
-  excerpt: string;
-  content: string;
-  pullQuote: string | null;
-  coverImage: string;
-  coverAlt: string | null;
-  category: string;
-  readTimeMinutes: number;
-  publishedAt: Date | null;
-  updatedAt: Date;
-  createdAt: Date;
-  authorName: string;
-}
-
-/* The values the design shows for its post, "Seize the Day" */
-export const DESIGN_POST = {
-  slug: "seize-the-day",
-  title: "Seize the Day",
-  excerpt:
-    "The older we get in life the more we realize that success is received from your environment. So control your thoughts and your ideas inside yourself.",
-  image: "https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2.jpg",
-  imageSmall: "https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2-1024x1024.jpg",
-  alt: "Two people standing on red rocks at the Grand Canyon under a bright blue sky",
-  date: "2021-10-09",
-  dateText: "October 9, 2021",
-  readTime: "1 min read",
-  pullQuote: "Use your five senses as a guidepost, because only you can get results for you.",
-  liveUrl: "https://www.donowensfitness.com/2021/10/09/seize-the-day/",
-  published: "2021-10-09T17:00:47+00:00",
-  modified: "2021-10-09T17:50:55+00:00",
-};
-
-export function postDate(post: PostView) {
-  return post.publishedAt ?? post.createdAt;
-}
-
-export function isoDay(d: Date) {
-  return d.toISOString().slice(0, 10);
-}
-
-export function longDate(d: Date) {
-  return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
-}
-
-/* Swaps the design post's details for another post's, in a piece of page */
-export function applyPost(html: string, post: PostView) {
-  if (post.slug === DESIGN_POST.slug && post.title === DESIGN_POST.title) {
-    // Same post as the design: only the details an admin may have edited
-    html = replaceAll(html, DESIGN_POST.image, escapeHtml(post.coverImage));
-    if (post.coverImage !== DESIGN_POST.image) html = replaceAll(html, DESIGN_POST.imageSmall, escapeHtml(post.coverImage));
-    return html;
-  }
-  const d = postDate(post);
-  const title = escapeHtml(post.title);
-  const url = `https://www.donowensfitness.com/blog/${post.slug}`;
-  html = replaceAll(html, DESIGN_POST.liveUrl, url);
-  html = replaceAll(html, encodeURIComponent(DESIGN_POST.liveUrl), encodeURIComponent(url));
-  html = replaceAll(html, encodeURIComponent(DESIGN_POST.title), encodeURIComponent(post.title));
-  html = replaceAll(html, `/blog/${DESIGN_POST.slug}`, `/blog/${post.slug}`);
-  html = replaceAll(html, DESIGN_POST.excerpt, escapeHtml(post.excerpt));
-  html = replaceAll(html, DESIGN_POST.title, title);
-  html = replaceAll(html, DESIGN_POST.imageSmall, escapeHtml(post.coverImage));
-  html = replaceAll(html, DESIGN_POST.image, escapeHtml(post.coverImage));
-  html = replaceAll(html, DESIGN_POST.alt, escapeHtml(post.coverAlt || post.title));
-  html = replaceAll(html, DESIGN_POST.published, d.toISOString());
-  html = replaceAll(html, DESIGN_POST.modified, post.updatedAt.toISOString());
-  html = replaceAll(html, DESIGN_POST.dateText, longDate(d));
-  html = replaceAll(html, DESIGN_POST.date, isoDay(d));
-  html = replaceAll(html, DESIGN_POST.readTime, `${post.readTimeMinutes} min read`);
-  html = replaceAll(html, DESIGN_POST.pullQuote, escapeHtml(post.pullQuote || post.excerpt));
-  html = html.replace(/(<i data-lucide="dumbbell"><\/i>)Fitness</g, `$1${escapeHtml(post.category)}<`);
-  html = html.replace(/<strong>Fitness<\/strong>/g, `<strong>${escapeHtml(post.category)}</strong>`);
-  html = replaceAll(html, `"articleSection": "Fitness"`, `"articleSection": ${JSON.stringify(post.category)}`);
-  html = replaceAll(html, `<meta property="article:section" content="Fitness">`, `<meta property="article:section" content="${escapeHtml(post.category)}">`);
-  return html;
-}
-
-/* Post text as plain words: "## " marks a heading line */
-export function plainText(content: string) {
-  return content
-    .split(/\n{2,}/)
-    .map((p) => p.trim().replace(/^##\s*/, ""))
-    .filter(Boolean)
-    .join(" ");
 }

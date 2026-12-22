@@ -42,6 +42,7 @@
   "areaServed": ["Noblesville, IN", "Indianapolis, IN"]
 }
 </script>
+<!--FAQ_LD_BLOCK_START-->
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,6 +58,7 @@
   ]
 }
 </script>
+<!--FAQ_LD_BLOCK_END-->
 
 <style>
 /* =========================================================
@@ -1022,6 +1024,7 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
         <a href="/blog">Read the blog <i data-lucide="arrow-up-right"></i></a>
       </div>
     </div>
+<!--FAQ_SECTION_START-->
     <div class="faq-list">
       <h3 class="t-h4" data-reveal>Frequently asked questions</h3>
       <div class="faq-items" id="faqItems">
@@ -1049,6 +1052,7 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
 <!--FAQ_ITEMS_END-->
       </div>
     </div>
+<!--FAQ_SECTION_END-->
   </div>
 </section>
 
@@ -1500,13 +1504,14 @@ a.info-item:hover{background:rgba(255,255,255,.1)}
 
   /* Testimonial: camera pushes in while the result counts up */
   var resultsNum = document.getElementById("resultsNum");
+  var resultsText = resultsNum.textContent, resultsEnd = /^\d+$/.test(resultsText) ? parseInt(resultsText, 10) : null;
   mm.add("(min-width: 992px) and (min-height: 760px)", function(){
     var counter = { v: 0 };
-    resultsNum.textContent = "0";
+    if (resultsEnd !== null) resultsNum.textContent = "0";
     gsap.timeline({ scrollTrigger: { trigger: "#results", start: "top top", end: "+=90%", pin: true, scrub: 1, anticipatePin: 1 } })
       .fromTo("#resultsImg", { scale: 1.05, filter: "grayscale(1) contrast(1.12) brightness(.82)" }, { scale: 1.35, filter: "grayscale(.15) contrast(1.08) brightness(.85)", ease: "none" }, 0)
-      .to(counter, { v: 125, ease: "power1.out", onUpdate: function(){ resultsNum.textContent = Math.round(counter.v); } }, 0);
-    return function(){ resultsNum.textContent = "125"; };
+      .to(counter, { v: resultsEnd || 0, ease: "power1.out", onUpdate: function(){ if (resultsEnd !== null) resultsNum.textContent = Math.round(counter.v); } }, 0);
+    return function(){ resultsNum.textContent = resultsText; };
   });
   mm.add("(max-width: 991px), (max-height: 759px)", function(){
     gsap.fromTo("#resultsImg", { scale: 1.2 }, { scale: 1, ease: "none",

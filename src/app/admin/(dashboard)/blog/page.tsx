@@ -10,6 +10,8 @@ interface PostRow {
   slug: string;
   title: string;
   category: string;
+  coverImage: string;
+  readTimeMinutes: number;
   published: boolean;
   publishedAt: string | null;
   updatedAt: string;
@@ -54,7 +56,11 @@ export default function AdminBlogPage() {
         {loading ? (
           <p style={{ color: "var(--steel)" }}>Loading blog posts...</p>
         ) : rows.length === 0 ? (
-          <p style={{ color: "var(--steel)" }}>No blog posts yet.</p>
+          <div style={{ textAlign: "center", padding: "36px 12px" }}>
+            <p style={{ fontWeight: 700, fontSize: 16, color: "var(--ink)" }}>No blog posts yet</p>
+            <p style={{ color: "var(--steel)", margin: "6px 0 16px" }}>Write your first post. It shows on the website as soon as you publish it.</p>
+            <Link href="/admin/blog/new" className="btn btn-sm"><Plus size={15} /> Write a post</Link>
+          </div>
         ) : (
           <div className="table-wrap">
             <table className="admin-table">
@@ -72,8 +78,14 @@ export default function AdminBlogPage() {
                 {rows.map((post) => (
                   <tr key={post.id}>
                     <td>
-                      <strong>{post.title}</strong>
-                      <div style={{ fontSize: 12.5, color: "var(--steel)" }}>/blog/{post.slug}</div>
+                      <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img src={post.coverImage} alt="" className="blog-row-img" />
+                        <div>
+                          <Link href={`/admin/blog/${post.id}`} style={{ color: "var(--ink)" }}><strong>{post.title}</strong></Link>
+                          <div style={{ fontSize: 12.5, color: "var(--steel)" }}>/blog/{post.slug} · {post.readTimeMinutes} min read</div>
+                        </div>
+                      </div>
                     </td>
                     <td>{post.category}</td>
                     <td>

@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { Edit3, ExternalLink, Plus, Trash2 } from "lucide-react";
 
 interface FaqRow {
   id: string;
@@ -12,13 +12,24 @@ interface FaqRow {
   published: boolean;
 }
 
+/* Each group is the FAQ list of one website page */
+const GROUPS = [
+  { value: "GENERAL", label: "Home page", href: "/#faq" },
+  { value: "ONE_ON_ONE", label: "One on one coaching", href: "/one-on-one-coaching#faq" },
+  { value: "GYM_COACHING", label: "Coaching for your gym", href: "/coaching-for-your-gym#faq" },
+  { value: "BOOKING", label: "Schedule an appointment", href: "/schedule-an-appointment#faq" },
+];
+const groupOf = (value: string) => GROUPS.find((g) => g.value === value) ?? GROUPS[0];
+
+const EMPTY = { question: "", answer: "", category: "GENERAL", sortOrder: "0", published: true };
+
 export default function AdminFaqsPage() {
   const [rows, setRows] = useState<FaqRow[]>([]);
-  const [showForm, setShowForm] = useState(false);
-  const [question, setQuestion] = useState("");
-  const [answer, setAnswer] = useState("");
-  const [category, setCategory] = useState("GENERAL");
-  const [sortOrder, setSortOrder] = useState("0");
+  const [filter, setFilter] = useState("ALL");
+  const [editing, setEditing] = useState<string | null>(null); // "new", an id, or closed
+  const [form, setForm] = useState(EMPTY);
+  const [error, setError] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const load = useCallback(async () => {
     const res = await fetch("/api/admin/faqs");
@@ -30,101 +41,168 @@ export default function AdminFaqsPage() {
     load();
   }, [load]);
 
-  async function create(e: FormEvent) {
+  function openNew() {
+    setForm({ ...EMPTY, category: filter === "ALL" ? "GENERAL" : filter });
+    setEditing("new");
+    setError("");
+  }
+  function openEdit(r: FaqRow) {
+    setForm({ question: r.question, answer: r.answer, category: r.category, sortOrder: String(r.sortOrder), published: r.published });
+    setEditing(r.id);
+    setError("");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function save(e: FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/admin/faqs", {
-      method: "POST",
+    setSaving(true);
+    setError("");
+    const res = await fetch(editing === "new" ? "/api/admin/faqs" : `/api/admin/faqs/${editing}`, {
+      method: editing === "new" ? "POST" : "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        question,
-        answer,
-        category,
-        sortOrder: Number(sortOrder) || 0,
-        published: true,
-      }),
+      body: JSON.stringify({ ...form, sortOrder: Number(form.sortOrder) || 0 }),
     });
-    if (res.ok) {
-      setQuestion("");
-      setAnswer("");
-      setSortOrder("0");
-      setShowForm(false);
-      load();
+    const json = await res.json().catch(() => ({}));
+    setSaving(false);
+    if (!res.ok || !json.ok) {
+      setError(json.error || "Could not save. Questions and answers need at least 5 characters.");
+      return;
     }
+    setEditing(null);
+    load();
+  }
+
+  async function togglePublished(r: FaqRow) {
+    await fetch(`/api/admin/faqs/${r.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question: r.question, answer: r.answer, category: r.category, sortOrder: r.sortOrder, published: !r.published }),
+    });
+    load();
   }
 
   async function remove(id: string) {
     if (!confirm("Delete this FAQ item?")) return;
     await fetch(`/api/admin/faqs/${id}`, { method: "DELETE" });
+    if (editing === id) setEditing(null);
     load();
   }
+
+  const shown = filter === "ALL" ? rows : rows.filter((r) => r.category === filter);
 
   return (
     <div>
       <div className="admin-header">
         <div>
           <h1>FAQs</h1>
-          <p>Update frequently asked questions displayed on the home page.</p>
+          <p>The questions on the website. Each group is the FAQ list of one page.</p>
         </div>
-        <button type="button" className="btn btn-sm" onClick={() => setShowForm((v) => !v)}>
-          <Plus size={15} /> {showForm ? "Cancel" : "Add FAQ"}
+        <button type="button" className="btn btn-sm" onClick={() => (editing ? setEditing(null) : openNew())}>
+          <Plus size={15} /> {editing ? "Cancel" : "Add FAQ"}
         </button>
       </div>
 
-      {showForm && (
-        <form className="admin-card" onSubmit={create} style={{ marginBottom: 20 }}>
+      {editing && (
+        <form className="admin-card" onSubmit={save} style={{ marginBottom: 20 }}>
+          <h2 className="admin-form-title">{editing === "new" ? "New question" : "Edit question"}</h2>
           <div className="field">
-            <label>Question *</label>
-            <input required value={question} onChange={(e) => setQuestion(e.target.value)} />
+            <label htmlFor="faq-q">Question *</label>
+            <input id="faq-q" required minLength={5} maxLength={300} value={form.question} onChange={(e) => setForm({ ...form, question: e.target.value })} />
           </div>
           <div className="field">
-            <label>Answer *</label>
-            <textarea required style={{ height: 96 }} value={answer} onChange={(e) => setAnswer(e.target.value)} />
+            <label htmlFor="faq-a">Answer *</label>
+            <textarea id="faq-a" required minLength={5} maxLength={2000} style={{ height: 96 }} value={form.answer} onChange={(e) => setForm({ ...form, answer: e.target.value })} />
           </div>
           <div className="form-row">
             <div className="field">
-              <label>Category</label>
-              <select value={category} onChange={(e) => setCategory(e.target.value)}>
-                <option value="GENERAL">GENERAL</option>
-                <option value="ONE_ON_ONE">ONE_ON_ONE</option>
-                <option value="GYM_COACHING">GYM_COACHING</option>
+              <label htmlFor="faq-group">Shows on</label>
+              <select id="faq-group" value={form.category} onChange={(e) => setForm({ ...form, category: e.target.value })}>
+                {GROUPS.map((g) => (
+                  <option key={g.value} value={g.value}>{g.label}</option>
+                ))}
               </select>
             </div>
             <div className="field">
-              <label>Sort order</label>
-              <input type="number" value={sortOrder} onChange={(e) => setSortOrder(e.target.value)} />
+              <label htmlFor="faq-order">Order <span className="muted">(lowest first)</span></label>
+              <input id="faq-order" type="number" min={0} max={999} value={form.sortOrder} onChange={(e) => setForm({ ...form, sortOrder: e.target.value })} />
             </div>
           </div>
-          <button type="submit" className="btn btn-sm">Save FAQ</button>
+          <label style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 16, fontSize: 14 }}>
+            <input type="checkbox" checked={form.published} onChange={(e) => setForm({ ...form, published: e.target.checked })} />
+            Show on the website
+          </label>
+          {error && <div className="form-alert error" style={{ marginBottom: 14 }}>{error}</div>}
+          <button type="submit" className="btn btn-sm" disabled={saving}>{saving ? "Saving..." : "Save FAQ"}</button>
         </form>
       )}
 
       <div className="admin-card">
-        <div className="table-wrap">
-          <table className="admin-table">
-            <thead>
-              <tr>
-                <th>Question</th>
-                <th>Answer</th>
-                <th>Order</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody>
-              {rows.map((r) => (
-                <tr key={r.id}>
-                  <td><strong>{r.question}</strong></td>
-                  <td style={{ maxWidth: 460, fontSize: 13.5 }}>{r.answer}</td>
-                  <td>{r.sortOrder}</td>
-                  <td>
-                    <button type="button" onClick={() => remove(r.id)} style={{ color: "var(--red)" }}>
-                      <Trash2 size={16} />
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="filter-tabs" style={{ display: "flex", gap: 8, flexWrap: "wrap", marginBottom: 16 }}>
+          {[{ value: "ALL", label: "All pages" }, ...GROUPS].map((g) => {
+            const count = g.value === "ALL" ? rows.length : rows.filter((r) => r.category === g.value).length;
+            return (
+              <button
+                key={g.value}
+                type="button"
+                className={`btn btn-sm ${filter === g.value ? "" : "btn-outline"}`}
+                onClick={() => setFilter(g.value)}
+              >
+                {g.label} ({count})
+              </button>
+            );
+          })}
         </div>
+        {shown.length === 0 ? (
+          <p className="muted">No questions here yet. A page with no published questions hides its FAQ list.</p>
+        ) : (
+          <div className="table-wrap">
+            <table className="admin-table">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Shows on</th>
+                  <th>Order</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {shown.map((r) => {
+                  const g = groupOf(r.category);
+                  return (
+                    <tr key={r.id}>
+                      <td style={{ maxWidth: 520 }}>
+                        <strong>{r.question}</strong>
+                        <div style={{ fontSize: 13, color: "var(--steel)", marginTop: 4 }}>{r.answer}</div>
+                      </td>
+                      <td style={{ whiteSpace: "nowrap" }}>
+                        <a href={g.href} target="_blank" rel="noreferrer" style={{ display: "inline-flex", alignItems: "center", gap: 5, color: "var(--ink)" }}>
+                          {g.label} <ExternalLink size={13} />
+                        </a>
+                      </td>
+                      <td>{r.sortOrder}</td>
+                      <td>
+                        <button type="button" onClick={() => togglePublished(r)} title="Click to switch">
+                          <span className={`status-badge ${r.published ? "status-PUBLISHED" : "status-DRAFT"}`}>{r.published ? "SHOWN" : "HIDDEN"}</span>
+                        </button>
+                      </td>
+                      <td>
+                        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                          <button type="button" onClick={() => openEdit(r)} title="Edit" style={{ color: "var(--ink)" }}>
+                            <Edit3 size={16} />
+                          </button>
+                          <button type="button" onClick={() => remove(r.id)} title="Delete" style={{ color: "var(--red)" }}>
+                            <Trash2 size={16} />
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

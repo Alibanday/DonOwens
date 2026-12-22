@@ -289,7 +289,7 @@ model FaqItem {
   id        String   @id @default(cuid())
   question  String
   answer    String
-  category  String   @default("GENERAL") // GENERAL | ONE_ON_ONE | GYM_COACHING
+  category  String   @default("GENERAL") // GENERAL (home) | ONE_ON_ONE | GYM_COACHING | BOOKING (schedule page)
   sortOrder Int      @default(0)
   published Boolean  @default(true)
   createdAt DateTime @default(now())

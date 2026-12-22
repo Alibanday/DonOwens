@@ -11,41 +11,17 @@
 <meta property="og:title" content="Blog | Don Owens Fitness">
 <meta property="og:description" content="Training notes from Don Owens, a personal trainer in Noblesville, Indiana.">
 <meta property="og:url" content="https://www.donowensfitness.com/blog/">
-<meta property="og:image" content="https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2.jpg">
-<link rel="alternate" type="application/rss+xml" title="Don Owens Fitness feed" href="https://www.donowensfitness.com/feed/">
+<meta property="og:image" content="__OG_IMAGE__">
 <link rel="icon" href="https://www.donowensfitness.com/wp-content/uploads/2021/02/cropped-img-1436-32x32.jpg" sizes="32x32">
 <link rel="apple-touch-icon" href="https://www.donowensfitness.com/wp-content/uploads/2021/02/cropped-img-1436-180x180.jpg">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Instrument+Sans:wght@400..700&display=swap" rel="stylesheet">
-<link rel="preload" as="image" href="https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2.jpg">
+__PRELOAD__
 
 <script type="application/ld+json">
-{
-  "@context": "https://schema.org",
-  "@type": "Blog",
-  "name": "Don Owens Fitness blog",
-  "description": "Training notes from Don Owens, a personal trainer in Noblesville, Indiana.",
-  "url": "https://www.donowensfitness.com/blog/",
-  "publisher": {
-    "@type": "Organization",
-    "name": "Don Owens Fitness",
-    "logo": { "@type": "ImageObject", "url": "https://www.donowensfitness.com/wp-content/uploads/2021/02/don-owens-logo-1.png" }
-  },
-  "blogPost": [
-    {
-      "@type": "BlogPosting",
-      "headline": "Seize the Day",
-      "url": "https://www.donowensfitness.com/2021/10/09/seize-the-day/",
-      "datePublished": "2021-10-09T17:00:47+00:00",
-      "dateModified": "2021-10-09T17:50:55+00:00",
-      "author": { "@type": "Person", "name": "Don Owens" },
-      "image": "https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2.jpg",
-      "articleSection": "Fitness"
-    }
-  ]
-}
+__LD__
 </script>
 
 <style>
@@ -499,6 +475,14 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
   *,*::before,*::after{animation-duration:.01ms !important;animation-delay:0s !important;transition-duration:.01ms !important}
   .grain::before{animation:none}
 }
+
+/* Load more, and the state before the first post */
+.load-more{display:flex;justify-content:center;margin-top:40px}
+.load-more[hidden]{display:none}
+.no-posts{display:flex;gap:20px;align-items:center;padding:32px;border-radius:32px;background:var(--paper);margin-top:28px}
+.no-posts h3{font-family:var(--font-display);font-stretch:78%;font-weight:800;font-size:28px;line-height:1;color:var(--ink)}
+.no-posts p{margin-top:6px;color:var(--steel)}
+.tools[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -580,29 +564,14 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
   <div class="container hero-win-wrap" id="heroWinWrap">
     <article class="hero-win" id="heroWin" aria-labelledby="featureTitle">
       <div class="win-media">
-        <img class="cine" id="winImg" src="https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2.jpg" alt="Two people standing on red rocks at the Grand Canyon under a bright blue sky" width="1080" height="1080" fetchpriority="high">
+        <!--FEAT_IMG-->
       </div>
       <div class="win-shade" id="winShade"></div>
       <div class="grain" aria-hidden="true"></div>
-      <span class="band-tag" id="bandTag" aria-hidden="true"><i data-lucide="book-open"></i>Latest post: Seize the Day</span>
+      <span class="band-tag" id="bandTag" aria-hidden="true"><!--FEAT_BAND--></span>
 
       <div class="feature-info" id="featureInfo">
-        <div class="chips fi-item">
-          <span class="chip chip-red"><i data-lucide="star"></i>Latest post</span>
-          <span class="chip"><i data-lucide="dumbbell"></i>Fitness</span>
-          <span class="chip"><i data-lucide="calendar"></i><time datetime="2021-10-09">October 9, 2021</time></span>
-          <span class="chip"><i data-lucide="clock"></i>1 min read</span>
-        </div>
-        <h2 class="feature-title fi-item" id="featureTitle">Seize the Day</h2>
-        <p class="feature-excerpt fi-item">The older we get in life the more we realize that success is received from your environment. So control your thoughts and your ideas inside yourself.</p>
-        <div class="feature-row fi-item">
-          <div class="byline">
-            <img src="/images/don-owens-avatar.png" alt="" width="48" height="48" loading="lazy">
-            <div><strong>Don Owens</strong><span>Founder and coach</span></div>
-          </div>
-          <a class="btn btn-red-on-dark magnetic" href="/blog/seize-the-day">Read the post
-            <span class="btn-ico"><i data-lucide="arrow-up-right"></i><i data-lucide="arrow-up-right"></i></span></a>
-        </div>
+<!--FEAT_INFO-->
       </div>
     </article>
   </div>
@@ -614,10 +583,10 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
     <div class="container q-grid">
       <span class="quote-mark" aria-hidden="true"><i data-lucide="quote"></i></span>
       <figure style="margin:0">
-        <blockquote class="q-text" id="qText">Use your five senses as a guidepost, because only you can get results for you.</blockquote>
+        <blockquote class="q-text" id="qText"><!--QUOTE_TEXT--></blockquote>
         <figcaption class="q-author" data-reveal>
           <img src="/images/don-owens-avatar.png" alt="" width="56" height="56" loading="lazy">
-          <div><strong>Don Owens</strong><span>From <a href="/blog/seize-the-day">Seize the Day</a></span></div>
+          <div><strong>Don Owens</strong><span><!--QUOTE_FROM--></span></div>
         </figcaption>
       </figure>
     </div>
@@ -646,34 +615,7 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
     </div>
 
     <div class="post-grid" id="postGrid">
-<!--POSTS_START-->
-      <!-- The real post (the only published post on the live site) -->
-      <a class="post-card is-wide" href="/blog/seize-the-day" data-cat="fitness"
-         data-text="seize the day fitness things to consider the older we get in life the more we realize that success is received from your environment don owens">
-        <div class="pc-inner">
-          <div class="pc-media">
-            <img src="https://www.donowensfitness.com/wp-content/uploads/2021/10/gr_c-2-1024x1024.jpg" alt="Two people standing on red rocks at the Grand Canyon under a bright blue sky" width="1024" height="1024" loading="lazy">
-            <div class="pc-tags">
-              <span class="tag tag-red"><i data-lucide="star"></i>Latest post</span>
-              <span class="tag"><i data-lucide="dumbbell"></i>Fitness</span>
-            </div>
-          </div>
-          <div class="pc-body">
-            <h3 class="pc-title">Seize the Day</h3>
-            <p class="pc-excerpt">Things to consider: The older we get in life the more we realize that success is received from your environment. So control your thoughts and your ideas inside yourself. Continuously make suggestions to yourself throughout the day and eventually they will be received automatically by your subconscious mind. Use your five senses as a guidepost,&hellip;</p>
-            <div class="pc-foot">
-              <div class="meta">
-                <span><i data-lucide="user-round"></i>Don Owens</span>
-                <span><i data-lucide="calendar"></i><time datetime="2021-10-09">October 9, 2021</time></span>
-                <span><i data-lucide="clock"></i>1 min read</span>
-              </div>
-              <span class="pc-go" aria-hidden="true"><i data-lucide="arrow-up-right"></i></span>
-            </div>
-          </div>
-        </div>
-      </a>
-<!--POSTS_END-->
-      <!-- Sample posts are added by the script (SHOW_SAMPLE_POSTS) -->
+<!--POSTS-->
     </div>
 
     <div class="post-empty" id="postEmpty" hidden>
@@ -684,7 +626,11 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
       <button class="btn btn-dark" type="button" id="resetFilters">Show all posts
         <span class="btn-ico"><i data-lucide="rotate-ccw"></i><i data-lucide="rotate-ccw"></i></span></button>
     </div>
-    <p class="posts-note" id="postsNote" hidden>More posts from Don are on the way.</p>
+    <div class="load-more" id="loadMoreWrap" hidden>
+      <button class="btn btn-dark magnetic" type="button" id="loadMore">Show more posts
+        <span class="btn-ico"><i data-lucide="arrow-down"></i><i data-lucide="arrow-down"></i></span></button>
+    </div>
+<!--NO_POSTS-->
   </div>
 </section>
 
@@ -820,68 +766,16 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
 (function(){
   "use strict";
 
-  /* =========================================================
-     SAMPLE POSTS
-     The live blog has one published post ("Seize the Day").
-     These cards only show how the grid looks with more posts.
-     Every one is marked "Sample post" on the page.
-     Set to false to show the real post only.
-     ========================================================= */
-  var SHOW_SAMPLE_POSTS = true;
-
-  var WP = "https://i0.wp.com/www.donowensfitness.com/wp-content/uploads/2021/02/";
-  var SAMPLE_POSTS = [
-    { cat: "nutrition", label: "Nutrition", icon: "apple", read: 4,
-      title: "Why a custom diet beats a one size fits all plan",
-      excerpt: "Your body, your schedule and your goals are your own. Here is how an individual custom diet gets built around them.",
-      img: "https://cdn.pixabay.com/photo/2016/04/04/17/22/meal-1307604_1280.jpg", alt: "A healthy meal on a plate", pos: "50% 50%" },
-    { cat: "mental-discipline", label: "Mental discipline", icon: "brain", read: 5,
-      title: "Mental discipline is a muscle you can train",
-      excerpt: "Results last when your mind leads the way. Simple daily habits that build advanced mental discipline.",
-      img: WP + "img-1407.jpg?w=900&ssl=1", alt: "A single arm dumbbell row on a bench", pos: "50% 45%" },
-    { cat: "one-on-one", label: "One on one coaching", icon: "user-round", read: 3,
-      title: "Why I only take on 12 clients a month",
-      excerpt: "A one-on-one approach produces results. What that limit means for every client I coach.",
-      img: WP + "img-1388.jpg?w=900&ssl=1", alt: "A coach spotting a client through a dumbbell press", pos: "62% 40%" },
-    { cat: "gym-owners", label: "Coaching for your gym", icon: "building-2", read: 6,
-      title: "Training new hires the right way",
-      excerpt: "Training and development can make or break a club's operation. A look at the process I use with gym teams.",
-      img: WP + "img-1353.jpg?w=900&ssl=1", alt: "An overhead dumbbell press in a power rack", pos: "45% 30%" },
-    { cat: "fitness", label: "Fitness", icon: "dumbbell", read: 4,
-      title: "Stretches that support steady weight loss",
-      excerpt: "Regular workouts matter, and so do the stretches between them. A simple routine to start this week.",
-      img: WP + "victor-freitas-h-ou-jyx-2-k-5-da-unsplash.jpg?w=900&ssl=1", alt: "An athlete ready to lift a barbell from a gym floor", pos: "50% 60%" },
-    { cat: "equipment", label: "Equipment", icon: "shopping-bag", read: 3,
-      title: "Getting started on the Power Press Machine",
-      excerpt: "How to set up and use the machine from the shop, from your first rep to full sets.",
-      img: "https://cdn.pixabay.com/photo/2016/11/22/22/24/adult-1850925_1280.jpg", alt: "An athlete training on a leg press machine in a dark gym", pos: "50% 50%" }
-  ];
-  var CATEGORY_LABELS = { fitness: "Fitness", nutrition: "Nutrition", "mental-discipline": "Mental discipline",
-    "one-on-one": "One on one coaching", "gym-owners": "Coaching for your gym", equipment: "Equipment" };
-
   var root = document.documentElement;
   var grid = document.getElementById("postGrid");
-
-  function esc(s){ return s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
-  function sampleCard(p){
-    var text = (p.title + " " + p.excerpt + " " + p.label).toLowerCase();
-    return '<article class="post-card is-sample" data-cat="' + p.cat + '" data-text="' + esc(text) + '">' +
-      '<div class="pc-inner"><div class="pc-media">' +
-        '<img src="' + p.img + '" alt="' + esc(p.alt) + '" loading="lazy" style="object-position:' + p.pos + '">' +
-        '<div class="pc-tags"><span class="tag"><i data-lucide="' + p.icon + '"></i>' + p.label + '</span>' +
-        '<span class="tag tag-dark"><i data-lucide="pencil"></i>Sample post</span></div></div>' +
-      '<div class="pc-body"><h3 class="pc-title">' + esc(p.title) + '</h3>' +
-        '<p class="pc-excerpt">' + esc(p.excerpt) + '</p>' +
-        '<div class="pc-foot"><div class="meta"><span><i data-lucide="user-round"></i>Don Owens</span>' +
-        '<span><i data-lucide="clock"></i>' + p.read + ' min read</span></div></div></div></div></article>';
-  }
-  if (SHOW_SAMPLE_POSTS) grid.insertAdjacentHTML("beforeend", SAMPLE_POSTS.map(sampleCard).join(""));
-  else document.getElementById("postsNote").hidden = false;
+  function esc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;"); }
 
   var cards = Array.prototype.slice.call(grid.querySelectorAll(".post-card"));
 
   /* Topic filters, built from the cards on the page (empty topics never show) */
   var filtersEl = document.getElementById("filters");
+  var CATEGORY_LABELS = {};
+  cards.forEach(function(c){ CATEGORY_LABELS[c.dataset.cat] = c.dataset.label; });
   var counts = { all: cards.length };
   var order = ["all"];
   cards.forEach(function(c){
@@ -889,8 +783,9 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
     if (!counts[k]) { counts[k] = 0; order.push(k); }
     counts[k]++;
   });
+  if (cards.length < 2) document.querySelector(".tools").hidden = true;
   filtersEl.innerHTML = order.map(function(k){
-    var label = k === "all" ? "All posts" : CATEGORY_LABELS[k];
+    var label = k === "all" ? "All posts" : esc(CATEGORY_LABELS[k]);
     return '<button class="filter" type="button" data-filter="' + k + '" aria-pressed="' + (k === "all") + '">' + label +
       '<span class="count">' + counts[k] + '</span></button>';
   }).join("");
@@ -1017,9 +912,12 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
   var emptyEl = document.getElementById("postEmpty");
   var filterBtns = Array.prototype.slice.call(filtersEl.querySelectorAll(".filter"));
   var activeCat = "all";
+  var PAGE = 10, limit = PAGE;
+  var moreWrap = document.getElementById("loadMoreWrap");
+  document.getElementById("loadMore").addEventListener("click", function(){ limit += PAGE - 1; applyFilter(true); });
 
   function writeCount(n, q){
-    var topic = activeCat === "all" ? "" : " in " + CATEGORY_LABELS[activeCat];
+    var topic = activeCat === "all" ? "" : " in " + esc(CATEGORY_LABELS[activeCat]);
     var words = n === 1 ? " post" : " posts";
     countEl.innerHTML = "Showing <strong>" + n + words + "</strong>" + topic + (q ? " for “" + esc(q) + "”" : "");
   }
@@ -1029,14 +927,18 @@ a.post-card:hover .pc-go{background:var(--red);rotate:45deg}
     searchForm.classList.toggle("has-value", q.length > 0);
     var state = animate && motion && hasFlip ? Flip.getState(cards) : null;
     var oldH = grid.offsetHeight;
-    var shown = 0;
+    var shown = 0, matched = 0;
+    var paging = activeCat === "all" && !ql;
     cards.forEach(function(c){
       var ok = (activeCat === "all" || c.dataset.cat === activeCat) && (!ql || c.dataset.text.indexOf(ql) > -1);
+      if (ok) matched++;
+      if (ok && paging && matched > limit) ok = false;
       c.style.display = ok ? "" : "none";
       if (ok) shown++;
     });
-    writeCount(shown, q);
-    emptyEl.hidden = shown > 0;
+    moreWrap.hidden = !(paging && matched > limit);
+    writeCount(matched, q);
+    emptyEl.hidden = shown > 0 || cards.length === 0;
     if (state) {
       /* The grid keeps its height and eases to the new one, so the next section never slides over the cards */
       var newH = grid.offsetHeight;

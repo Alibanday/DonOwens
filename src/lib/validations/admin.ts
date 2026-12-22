@@ -69,7 +69,7 @@ export const testimonialSchema = z.object({
 export const faqSchema = z.object({
   question: z.string().trim().min(5).max(300),
   answer: z.string().trim().min(5).max(2000),
-  category: z.enum(["GENERAL", "ONE_ON_ONE", "GYM_COACHING"]).default("GENERAL"),
+  category: z.enum(["GENERAL", "ONE_ON_ONE", "GYM_COACHING", "BOOKING"]).default("GENERAL"),
   sortOrder: z.coerce.number().int().min(0).max(999).default(0),
   published: z.boolean().default(true),
 });

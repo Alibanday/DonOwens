@@ -170,6 +170,38 @@ async function main() {
     });
   }
 
+  // 6b. The questions on the coaching and booking pages (Admin > FAQs, one group per page)
+  const experience = "We have coached, taught, trained, managed and organized fitness centers across the country for going on forty years.";
+  const getStarted = "Fill out the contact form or call (317) 496-6244 to book a consultation.";
+  if ((await prisma.faqItem.count({ where: { category: "ONE_ON_ONE" } })) === 0) {
+    await prisma.faqItem.createMany({
+      data: [
+        { category: "ONE_ON_ONE", sortOrder: 1, published: true, question: "How many clients do you take on?", answer: "I only take on 12 customers monthly, so every client gets a hands-on, one-on-one approach." },
+        { category: "ONE_ON_ONE", sortOrder: 2, published: true, question: "Do you help with nutrition?", answer: "Yes. One on one coaching includes individual custom diets built around your goals and your lifestyle." },
+        { category: "ONE_ON_ONE", sortOrder: 3, published: true, question: "How much experience do you have?", answer: experience },
+        { category: "ONE_ON_ONE", sortOrder: 4, published: true, question: "How do I get started?", answer: getStarted },
+      ],
+    });
+  }
+  if ((await prisma.faqItem.count({ where: { category: "GYM_COACHING" } })) === 0) {
+    await prisma.faqItem.createMany({
+      data: [
+        { category: "GYM_COACHING", sortOrder: 1, published: true, question: "Can you train the staff at my gym?", answer: "Yes. I have a proven formula to take current employees and new hires through a process that provides results and efficiency." },
+        { category: "GYM_COACHING", sortOrder: 2, published: true, question: "How much experience do you have?", answer: experience },
+        { category: "GYM_COACHING", sortOrder: 3, published: true, question: "How do I get started?", answer: getStarted },
+      ],
+    });
+  }
+  if ((await prisma.faqItem.count({ where: { category: "BOOKING" } })) === 0) {
+    await prisma.faqItem.createMany({
+      data: [
+        { category: "BOOKING", sortOrder: 1, published: true, question: "How do I get started?", answer: getStarted },
+        { category: "BOOKING", sortOrder: 2, published: true, question: "How many clients do you take on?", answer: "I only take on 12 customers monthly, so every client gets a hands-on, one-on-one approach." },
+        { category: "BOOKING", sortOrder: 3, published: true, question: "Can you train the staff at my gym?", answer: "Yes. I have a proven formula to take current employees and new hires through a process that provides results and efficiency." },
+      ],
+    });
+  }
+
   // 7. Seed sample records so the admin dashboard is immediately clear (only when empty)
   if ((await prisma.inquiry.count()) === 0) {
     await prisma.inquiry.createMany({
