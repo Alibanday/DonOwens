@@ -1,0 +1,38 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Next.js
+.next/
+out/
+build/
+next-env.d.ts
+
+# Environment variables
+.env
+.env.local
+.env.*.local
+
+# Database (SQLite local files)
+prisma/*.db
+prisma/*.db-journal
+prisma/*.db-wal
+prisma/*.db-shm
+
+# Debug / Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Images uploaded from the admin dashboard
+/uploads/
+
+# Data copied between databases by scripts/db-transfer.mjs (has password hashes)
+prisma/data-export.json
