@@ -12,10 +12,10 @@ export async function GET(request: Request) {
         ...(q
           ? {
               OR: [
-                { title: { contains: q } },
-                { excerpt: { contains: q } },
-                { content: { contains: q } },
-                { category: { contains: q } },
+                { title: { contains: q, mode: "insensitive" } },
+                { excerpt: { contains: q, mode: "insensitive" } },
+                { content: { contains: q, mode: "insensitive" } },
+                { category: { contains: q, mode: "insensitive" } },
               ],
             }
           : {}),

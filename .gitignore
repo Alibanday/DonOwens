@@ -33,3 +33,6 @@ Thumbs.db
 
 # Images uploaded from the admin dashboard
 /uploads/
+
+# Data copied between databases by scripts/db-transfer.mjs (has password hashes)
+prisma/data-export.json

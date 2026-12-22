@@ -16,7 +16,7 @@ export async function GET(request: Request) {
     const rows = await prisma.client.findMany({
       where: {
         ...(status && status !== "ALL" ? { status } : {}),
-        ...(q ? { OR: [{ name: { contains: q } }, { email: { contains: q } }, { phone: { contains: q } }] } : {}),
+        ...(q ? { OR: [{ name: { contains: q, mode: "insensitive" } }, { email: { contains: q, mode: "insensitive" } }, { phone: { contains: q, mode: "insensitive" } }] } : {}),
       },
       orderBy: [{ updatedAt: "desc" }],
       include: {

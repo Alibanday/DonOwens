@@ -8,7 +8,7 @@ Complete full-stack website, REST API backend, Prisma database, and protected Ad
 DonOwens/
 ├── public/images/            # Public brand assets & portraits
 ├── prisma/
-│   ├── schema.prisma         # Relational database schema (SQLite dev / Postgres prod)
+│   ├── schema.prisma         # Database schema (Supabase Postgres)
 │   └── seed.ts               # Idempotent seed script (admin, settings, blog, FAQ, product)
 ├── src/
 │   ├── app/
@@ -84,10 +84,37 @@ DonOwens/
 | `npm run db:seed` | Seed initial admin, settings, products, blog post, FAQs |
 | `npm run db:studio` | Open Prisma Studio database viewer |
 
-## Production Database Note
+## Hosting: Vercel + Supabase + Cloudinary
 
-SQLite is configured for instant zero-setup local development. For production deployment (Vercel, Railway, Render, etc.):
-1. Change `provider = "sqlite"` to `provider = "postgresql"` in `prisma/schema.prisma`.
-2. Set `DATABASE_URL` to your PostgreSQL connection string.
-3. Set a strong random `SESSION_SECRET` and update `NEXT_PUBLIC_SITE_URL` and `ADMIN_SEED_PASSWORD`.
-4. Run `npx prisma db push && npm run db:seed`.
+The site runs on **Vercel**, the database is **Supabase Postgres**, and images uploaded from the dashboard go to **Cloudinary**.
+
+### 1. Supabase (database)
+1. Create a project (region: East US, next to Vercel's default region).
+2. **Connect** → copy the **Transaction pooler** string (port 6543) for `DATABASE_URL`, adding `?pgbouncer=true&connection_limit=5&pool_timeout=30` to the end, and the **Session pooler** string (port 5432) for `DIRECT_URL`. Put your database password in place of `[YOUR-PASSWORD]`; if it has symbols such as `@ # / ? %`, percent-encode them.
+
+### 2. Cloudinary (images)
+Dashboard → **API Keys** → copy the **API environment variable** (`cloudinary://…`) into `CLOUDINARY_URL`. Uploads go to the `don-owens/products` and `don-owens/blog` folders.
+
+### 3. Create the tables and copy the data
+Put `DATABASE_URL`, `DIRECT_URL` and `CLOUDINARY_URL` in your local `.env`, then:
+```bash
+npm run db:generate
+npm run db:push                       # creates the tables in Supabase
+node scripts/db-transfer.mjs import   # copies prisma/data-export.json in
+```
+`prisma/data-export.json` was exported from the old SQLite database with `node scripts/db-transfer.mjs export`. It holds password hashes and customer details: it stays out of git, so delete it once the import is done. For a fresh, empty database use `npm run db:seed` instead.
+
+### 4. Vercel
+Project → **Settings → Environment Variables**, for Production (and Preview if you use it):
+
+| Name | Value |
+| --- | --- |
+| `DATABASE_URL` | Supabase transaction pooler string (port 6543) |
+| `DIRECT_URL` | Supabase session pooler string (port 5432) |
+| `CLOUDINARY_URL` | `cloudinary://API_KEY:API_SECRET@CLOUD_NAME` |
+| `SESSION_SECRET` | a new long random string (`openssl rand -base64 32`) |
+| `NEXT_PUBLIC_SITE_URL` | the site's address, e.g. `https://your-project.vercel.app` |
+
+Then redeploy. Every push to `main` deploys again.
+
+Local development uses the same `.env` settings. Without `CLOUDINARY_URL`, local uploads are saved to the `uploads/` folder instead; on Vercel the dashboard refuses uploads until Cloudinary is set, since Vercel keeps no files.

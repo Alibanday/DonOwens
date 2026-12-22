@@ -2,9 +2,12 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// Supabase Postgres. DATABASE_URL is the pooled connection (port 6543) the app uses;
+// DIRECT_URL is the session/direct connection (port 5432) used to create the tables.
 datasource db {
-  provider = "sqlite"
-  url      = env("DATABASE_URL")
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
 }
 
 model User {
