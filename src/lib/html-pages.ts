@@ -81,6 +81,8 @@ export async function readPage(file: PageFile) {
   html = replaceAll(html, DESIGN.mapQuery, encodeURIComponent(s.mapQuery).replace(/%20/g, "+"));
   html = replaceAll(html, DESIGN.city, escapeHtml(s.city));
   html = applySettingsText(html, s);
+  // Light frosted glass on the header, menus, cart and photo badges (public/css/glass.css)
+  html = html.replace("</head>", '<link rel="stylesheet" href="/css/glass.css">\n</head>');
   return applyShopChrome(html, await getShopProducts());
 }
 

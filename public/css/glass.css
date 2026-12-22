@@ -1,0 +1,82 @@
+/*
+ * Light frosted glass for the parts that float over the page: header bar, Shop
+ * dropdown, phone menu, cart drawer, phone bottom bar and the badges on photos.
+ * Loaded after each page's own styles (src/lib/html-pages.ts). "html body" makes
+ * these win over the page and cart styles without !important.
+ * Tune the look here: --glass-* below.
+ */
+:root{
+  --glass-light:linear-gradient(135deg, rgba(255,255,255,.74), rgba(255,255,255,.56));
+  --glass-light-strong:linear-gradient(135deg, rgba(255,255,255,.86), rgba(255,255,255,.74));
+  --glass-badge:linear-gradient(135deg, rgba(255,255,255,.86), rgba(255,255,255,.76));
+  --glass-panel:linear-gradient(135deg, rgba(255,255,255,.93), rgba(255,255,255,.85));
+  --glass-dark:linear-gradient(135deg, rgba(40,40,40,.66), rgba(24,24,24,.58));
+  --glass-blur:blur(22px) saturate(1.7);
+  --glass-edge:inset 0 0 0 1px rgba(255,255,255,.65), inset 0 1px 0 rgba(255,255,255,.9);
+  --glass-edge-dark:inset 0 0 0 1px rgba(255,255,255,.14), inset 0 1px 0 rgba(255,255,255,.18);
+  --glass-shadow:0 12px 40px rgba(17,17,17,.10);
+}
+
+@supports ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+
+  /* ---------- Header bar ---------- */
+  html body .nav-shell{
+    background:var(--glass-light);
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-edge), var(--glass-shadow);
+  }
+  html body .nav > a:hover,
+  html body .nav-drop > button:hover,
+  html body .nav-drop.open > button{background:rgba(255,255,255,.7)}
+  html body .nav-shell .cart-btn{background:rgba(255,255,255,.55);box-shadow:inset 0 0 0 1px rgba(255,255,255,.7)}
+  html body .nav-shell .cart-btn:hover{background:rgba(255,255,255,.9)}
+
+  /* ---------- Shop dropdown ---------- */
+  html body .drop-panel{
+    background:var(--glass-light-strong);
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-edge), 0 24px 60px rgba(17,17,17,.14);
+  }
+  html body .drop-item:hover{background:rgba(255,255,255,.75)}
+
+  /* ---------- Phone menu (full screen, dark glass) ---------- */
+  html body .mobile-menu{
+    background:var(--glass-dark);
+    backdrop-filter:blur(28px) saturate(1.4);-webkit-backdrop-filter:blur(28px) saturate(1.4);
+  }
+
+  /* ---------- Cart drawer ---------- */
+  html body .dc-drawer{
+    background:var(--glass-panel);
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-edge), 0 30px 90px rgba(17,17,17,.24);
+  }
+
+  /* ---------- Phone bottom bar (dark glass) ---------- */
+  html body .action-bar{
+    background:var(--glass-dark);
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-edge-dark), 0 14px 40px rgba(17,17,17,.22);
+  }
+
+  /* ---------- Badges on photos (a little more solid: they carry small text) ---------- */
+  html body .stack-inset,
+  html body .gym-tag,
+  html body .cta-tag,
+  html body .b-photo-cap,
+  html body .pd-banner figcaption,
+  html body .hp-tag,
+  html body .way-badge,
+  html body .pd-hint,
+  html body .about-tag,
+  html body .ab-card,
+  html body .talk-call,
+  html body .gy-card,
+  html body .dial-pill,
+  html body .ap-photo-tag,
+  html body .p-badge{
+    background:var(--glass-badge);
+    backdrop-filter:var(--glass-blur);-webkit-backdrop-filter:var(--glass-blur);
+    box-shadow:var(--glass-edge), var(--glass-shadow);
+  }
+}
